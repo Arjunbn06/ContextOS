@@ -9,8 +9,8 @@ and evaluated before the next layer is added.
 Phase 1: Retrieval Foundations
 
 - [ ] Dense embedding model understood and evaluated
-- [ ] Cosine similarity implemented from scratch
-- [ ] Exact top-k semantic retrieval implemented
+- [x] Cosine similarity implemented from scratch
+- [x] Exact top-k vector retrieval implemented
 - [ ] BM25 implemented from scratch
 - [ ] Hybrid retrieval implemented
 - [ ] Reciprocal Rank Fusion implemented

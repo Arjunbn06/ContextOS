@@ -25,3 +25,25 @@ By the end of this phase, the developer must be able to:
 ## Commit rule
 
 Each checkpoint receives a focused commit only after its tests pass and its design note is updated.
+
+## Checkpoint 1 design note — exact dense retrieval
+
+The first baseline compares a query vector with every document vector using cosine similarity:
+
+\[
+\operatorname{cosine}(q,d)=\frac{q\cdot d}{\lVert q\rVert_2\lVert d\rVert_2}
+\]
+
+For `n` documents with `d` dimensions, exhaustive retrieval takes `O(nd)` similarity work and
+`O(n log n)` sorting work in the current implementation. This is intentionally simple and exact.
+It gives later FAISS and approximate-nearest-neighbour implementations a trustworthy baseline.
+
+The implementation rejects empty, non-finite, zero, multidimensional, and dimension-mismatched
+vectors. Ranking is deterministic: equal scores preserve the original document order.
+
+### Evidence
+
+- 10 unit tests pass.
+- Tests cover identical, orthogonal, and opposite vectors.
+- Tests cover zero vectors, dimension mismatches, empty corpora, invalid `top_k`, oversized `top_k`,
+  descending ranking, and deterministic ties.
