@@ -6,6 +6,14 @@ and evaluated before the next layer is added.
 
 ## Current phase
 
+Phase 3: AI Agents
+
+- [x] Model-selected tools and validated JSON action schema
+- [x] Bounded action-observation loop with request-local state
+- [x] Safe calculator and integration with authorized Phase 2 RAG
+- [x] Tool failure handling, execution limits and observation trace
+- [x] Deterministic agent regression tests
+
 Phase 2: RAG Engineering
 
 - [x] Text/Markdown ingestion and overlapping word chunking with source offsets
@@ -49,6 +57,14 @@ PYTHONPATH=src python scripts/rag_demo.py "What does this document say?" --file 
 ```
 
 See [Phase 2 design and limitations](docs/phase-2-rag.md).
+
+Run the tool-using agent with the same local model:
+
+```bash
+PYTHONPATH=src python scripts/agent_demo.py
+```
+
+See [Phase 3 design and limitations](docs/phase-3-agents.md).
 
 Install optional neural or FAISS integrations with:
 

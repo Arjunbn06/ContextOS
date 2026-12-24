@@ -24,11 +24,14 @@ class OllamaGenerator:
         self.timeout = timeout
 
     def generate(self, system: str, user: str) -> str:
+        return self.generate_structured(system, user, "json")
+
+    def generate_structured(self, system: str, user: str, schema: dict | str) -> str:
         payload = {
             "model": self.model,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
             "stream": False,
-            "format": "json",
+            "format": schema,
             "options": {"temperature": 0, "num_ctx": 8192, "num_predict": 512},
         }
         request = Request(
