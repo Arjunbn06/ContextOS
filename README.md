@@ -8,17 +8,36 @@ and evaluated before the next layer is added.
 
 Phase 1: Retrieval Foundations
 
-- [ ] Dense embedding model understood and evaluated
+- [x] Local TF-IDF→SVD dense baseline implemented and evaluated
+- [ ] Pretrained Sentence Transformer evaluated on the benchmark
 - [x] Cosine similarity implemented from scratch
 - [x] Exact top-k vector retrieval implemented
-- [ ] BM25 implemented from scratch
-- [ ] Hybrid retrieval implemented
-- [ ] Reciprocal Rank Fusion implemented
-- [ ] Cross-encoder reranking evaluated
-- [ ] Retrieval evaluation suite implemented
-- [ ] Phase 1 benchmark report produced
+- [x] BM25 implemented from scratch
+- [x] Hybrid retrieval implemented
+- [x] Reciprocal Rank Fusion implemented
+- [x] Cross-encoder reranking interface implemented
+- [ ] Cross-encoder model evaluated on the benchmark
+- [x] Retrieval evaluation suite implemented
+- [x] Phase 1 smoke-test benchmark report produced
 
 Nothing is marked complete without working code, tests, and an explanation of the result.
+
+The core Phase 1 pipeline runs locally. Neural Sentence Transformer, cross-encoder, and FAISS
+experiments are optional extras because their model/library dependencies are not installed by default.
+
+## Run the current phase
+
+```bash
+PYTHONPATH=src python -m pytest -q
+PYTHONPATH=src python scripts/run_phase1_benchmark.py
+```
+
+Install optional neural or FAISS integrations with:
+
+```bash
+python -m pip install -e ".[neural]"
+python -m pip install -e ".[faiss]"
+```
 
 ## Planned system layers
 

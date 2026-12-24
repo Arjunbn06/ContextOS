@@ -26,6 +26,19 @@ By the end of this phase, the developer must be able to:
 
 Each checkpoint receives a focused commit only after its tests pass and its design note is updated.
 
+## Implemented Phase 1 architecture
+
+1. Exact cosine top-k provides the correctness baseline.
+2. `TfidfSvdEmbedder` provides a fully local dense latent-semantic baseline.
+3. `SentenceTransformerEmbedder` provides an optional pretrained bi-encoder integration.
+4. `BM25Retriever` implements lexical ranking from the mathematical formula.
+5. `reciprocal_rank_fusion` combines rankings without adding incomparable raw scores.
+6. `CrossEncoderScorer` provides the optional pairwise reranking integration.
+7. Retrieval metrics and the labelled benchmark compare the systems reproducibly.
+
+The optional neural models and FAISS adapter are implemented but must not be described as evaluated
+until their dependencies are installed and their experiments are actually run.
+
 ## Checkpoint 1 design note — exact dense retrieval
 
 The first baseline compares a query vector with every document vector using cosine similarity:

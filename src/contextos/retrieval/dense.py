@@ -4,22 +4,15 @@ This module intentionally starts with brute-force search. It gives ContextOS a
 correct, testable baseline before approximate vector indexes are introduced.
 """
 
-from dataclasses import dataclass
 from typing import Sequence
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
+from contextos.models import SearchResult
+
 
 FloatVector = NDArray[np.float64]
-
-
-@dataclass(frozen=True)
-class SearchResult:
-    """One document returned by exact vector search."""
-
-    document_id: str
-    score: float
 
 
 def _as_vector(vector: ArrayLike, *, name: str) -> FloatVector:

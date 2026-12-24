@@ -1,0 +1,25 @@
+{
+  "documents": [
+    {"document_id": "cosine", "text": "Cosine similarity compares vector direction and ignores vector magnitude after normalization."},
+    {"document_id": "bm25", "text": "BM25 is sparse keyword retrieval with inverse document frequency, term saturation, and document length normalization."},
+    {"document_id": "rrf", "text": "Reciprocal Rank Fusion combines dense vector search and sparse keyword rankings using rank positions instead of raw scores."},
+    {"document_id": "reranker", "text": "A cross encoder jointly reads a query and candidate document to rerank a small retrieved set."},
+    {"document_id": "faiss", "text": "FAISS provides efficient vector similarity indexes including exact inner product search."},
+    {"document_id": "hnsw", "text": "HNSW is an approximate nearest neighbour graph with hierarchical layers and tunable recall latency tradeoffs."},
+    {"document_id": "metrics", "text": "Precision measures result cleanliness, recall measures relevant document coverage, and reciprocal rank rewards an early first relevant result."},
+    {"document_id": "memory", "text": "Persistent agent memory requires fact extraction, deduplication, temporal updates, and contradiction resolution."},
+    {"document_id": "context", "text": "An LLM context window is temporary working information constrained by a token budget."},
+    {"document_id": "security", "text": "Prompt injection and memory poisoning are security risks when agents process untrusted retrieved content."}
+  ],
+  "queries": [
+    {"query": "How does cosine compare vector direction?", "relevance": {"cosine": 3}},
+    {"query": "Which keyword method uses term frequency and length normalization?", "relevance": {"bm25": 3}},
+    {"query": "How can sparse keyword and dense vector rankings be combined?", "relevance": {"rrf": 3, "bm25": 1}},
+    {"query": "What model jointly scores the query and document for reranking?", "relevance": {"reranker": 3}},
+    {"query": "Which library supports exact inner product vector search?", "relevance": {"faiss": 3}},
+    {"query": "What approximate graph has a recall latency tradeoff?", "relevance": {"hnsw": 3}},
+    {"query": "Which metrics measure relevant coverage and early results?", "relevance": {"metrics": 3}},
+    {"query": "What attacks threaten retrieved agent memory?", "relevance": {"security": 3, "memory": 1}}
+  ]
+}
+

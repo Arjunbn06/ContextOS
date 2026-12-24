@@ -9,12 +9,19 @@ description = "A research-oriented context and memory engine for AI agents"
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=1.26",
+    "scikit-learn>=1.7",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
     "ruff>=0.8",
+]
+neural = [
+    "sentence-transformers>=5.0",
+]
+faiss = [
+    "faiss-cpu>=1.8",
 ]
 
 [tool.pytest.ini_options]
