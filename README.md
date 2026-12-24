@@ -6,6 +6,15 @@ and evaluated before the next layer is added.
 
 ## Current phase
 
+Phase 2: RAG Engineering
+
+- [x] Text/Markdown ingestion and overlapping word chunking with source offsets
+- [x] Access-group and effective-date filtering before indexing
+- [x] Hybrid retrieval and optional caller-supplied query rewrites
+- [x] Bounded evidence prompt and local Ollama adapter
+- [x] Structured responses, exact quote validation and abstention
+- [x] Deterministic end-to-end and adversarial regression tests
+
 Phase 1: Retrieval Foundations
 
 - [x] Local TF-IDF→SVD dense baseline implemented and evaluated
@@ -31,6 +40,15 @@ experiments are optional extras because their model/library dependencies are not
 PYTHONPATH=src python -m pytest -q
 PYTHONPATH=src python scripts/run_phase1_benchmark.py
 ```
+
+Run Phase 2 with an installed local Ollama model:
+
+```bash
+PYTHONPATH=src python scripts/rag_demo.py "How often may employees work remotely?"
+PYTHONPATH=src python scripts/rag_demo.py "What does this document say?" --file README.md
+```
+
+See [Phase 2 design and limitations](docs/phase-2-rag.md).
 
 Install optional neural or FAISS integrations with:
 
