@@ -1,10 +1,42 @@
 # ContextOS
 
-ContextOS is a research-oriented context and memory engine for AI agents. The project is being
-built layer by layer so that every architectural component is understood, implemented, tested,
-and evaluated before the next layer is added.
+ContextOS is a local-first, research-oriented context and memory engine for AI agents. It combines
+hybrid information retrieval, citation-aware RAG, bounded tool execution, and persistent, versioned
+memory with adaptive context selection. It is a working v0.5 prototype, not a production service.
 
-## Current phase
+## Architecture
+
+```mermaid
+flowchart TD
+    Q[User question] --> A[Bounded agent controller]
+    A --> R[Authorized RAG]
+    A --> M[Scoped memory recall]
+    A --> C[Arithmetic tool]
+    R --> H[Hybrid retrieval and cited evidence]
+    M --> S[SQLite versioned facts]
+    S --> B[Adaptive ranking and context budget]
+    H --> A
+    B --> A
+    C --> A
+    A --> F[Answer and observation trace]
+    W[Explicit user memory writes] --> S
+```
+
+## Implemented phases
+
+Phase 5: Adaptive context selection and evaluation
+
+- [x] Relevance, recency and importance scoring with normalized rank fusion
+- [x] Budget-constrained memory context with provenance
+- [x] Reproducible synthetic comparison of lexical, hybrid and adaptive retrieval
+
+Phase 4: Persistent memory
+
+- [x] SQLite persistence, owner-scoped storage and version history
+- [x] Explicit add/update/deduplicate/delete workflow
+- [x] Historical retrieval at explicit effective times
+- [x] Model-generated memory proposals requiring review (no automatic writes)
+- [x] Read-only memory recall integrated into the agent
 
 Phase 3: AI Agents
 
@@ -42,11 +74,35 @@ Nothing is marked complete without working code, tests, and an explanation of th
 The core Phase 1 pipeline runs locally. Neural Sentence Transformer, cross-encoder, and FAISS
 experiments are optional extras because their model/library dependencies are not installed by default.
 
-## Run the current phase
+## Quickstart
+
+Using Python 3.11+ and a locally installed Ollama model:
+
+```bash
+python -m pip install -e '.[dev]'
+python -m pytest -q
+```
+
+The CLI stores explicit memory entries under `.contextos/` (excluded from Git). These examples use
+fictional data. The owner flag is a trusted local selector, not an authentication mechanism.
+
+```bash
+PYTHONPATH=src python scripts/contextos_cli.py remember preferred_language 'My preferred programming language is Python' --kind preference
+PYTHONPATH=src python scripts/contextos_cli.py ask 'What is my preferred programming language?'
+PYTHONPATH=src python scripts/contextos_cli.py recall 'preferred language'
+PYTHONPATH=src python scripts/contextos_cli.py list
+PYTHONPATH=src python scripts/contextos_cli.py propose 'I prefer concise answers.'
+```
+
+Use `remember` again with the same key to create a new version, `history KEY` to inspect versions,
+and `forget KEY` to explicitly delete all versions of that key. Proposals are never saved automatically.
+
+## Evaluation and earlier demos
 
 ```bash
 PYTHONPATH=src python -m pytest -q
 PYTHONPATH=src python scripts/run_phase1_benchmark.py
+PYTHONPATH=src python scripts/run_memory_benchmark.py
 ```
 
 Run Phase 2 with an installed local Ollama model:
@@ -73,13 +129,13 @@ python -m pip install -e ".[neural]"
 python -m pip install -e ".[faiss]"
 ```
 
-## Planned system layers
+## Research and production extensions
 
-1. Retrieval foundations
-2. RAG pipeline
-3. Agent control and state
-4. Persistent memory
-5. Adaptive context selection and research evaluation
+The core five-layer prototype is implemented. Remaining work includes real neural retrieval and
+cross-encoder benchmarks, larger held-out memory benchmarks, semantic contradiction detection,
+knowledge graphs, exact token budgeting, claim-level faithfulness, an authenticated service API,
+concurrency/performance studies, and further adversarial testing. See
+[memory design and benchmark limitations](docs/phase-4-5-memory.md).
 
 ## Repository layout
 

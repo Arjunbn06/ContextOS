@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "contextos"
-version = "0.1.0"
+version = "0.5.0"
 description = "A research-oriented context and memory engine for AI agents"
 requires-python = ">=3.11"
 dependencies = [
@@ -26,6 +26,7 @@ faiss = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
 
 [tool.ruff]
 line-length = 100

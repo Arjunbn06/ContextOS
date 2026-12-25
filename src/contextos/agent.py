@@ -1,10 +1,12 @@
 """A bounded, observable tool-using agent built without an agent framework."""
 
 from dataclasses import asdict, dataclass
+from copy import deepcopy
 import json
 
 from contextos.calculator import calculate
 from contextos.llm import Generator
+from contextos.memory_retrieval import MemoryRetriever
 from contextos.rag import RAGPipeline
 
 
@@ -95,13 +97,24 @@ class Agent:
     """
 
     def __init__(self, generator: Generator, rag: RAGPipeline, *, max_steps: int = 6,
-                 max_state_bytes: int = 6000) -> None:
+                 max_state_bytes: int = 6000, memory: MemoryRetriever | None = None) -> None:
         if not 1 <= max_steps <= 12 or not 1000 <= max_state_bytes <= 6000:
             raise ValueError("invalid agent limits")
         self.generator = generator
         self.rag = rag
         self.max_steps = max_steps
         self.max_state_bytes = max_state_bytes
+        self.memory = memory
+        self.action_schema = deepcopy(ACTION_SCHEMA)
+        self.system_prompt = SYSTEM_PROMPT
+        if memory is not None:
+            self.action_schema["oneOf"][0]["properties"]["name"]["enum"].append("recall_memory")
+            self.system_prompt += (
+                '\nAdditional read-only tool: recall_memory (argument is a query). '
+                'For questions about the user\'s own preferences, facts or previous decisions, call recall_memory first. '
+                'Never guess personal information. It is not possible to write or delete memories through tools. '
+                'Example: {"action":"tool","name":"recall_memory","argument":"preferred language"}.'
+            )
 
     def _execute(self, name: str, argument: str, number: int) -> Observation:
         try:
@@ -112,6 +125,10 @@ class Agent:
                 response = self.rag.ask(argument, top_k=3, max_context_bytes=2500)
                 result = {"answer": response.answer, "citations": [asdict(c) for c in response.citations]}
                 status = "abstained" if response.abstained else "ok"
+            elif name == "recall_memory" and self.memory is not None:
+                memories = self.memory.recall(argument, top_k=3, max_bytes=1500)
+                result = {"memories": memories}
+                status = "ok" if memories else "abstained"
             else:
                 return Observation(number, name, argument, "error", {"error": "unknown_tool"})
             if len(json.dumps(result, ensure_ascii=False).encode("utf-8")) > 2000:
@@ -138,7 +155,7 @@ class Agent:
                 return stop("state_budget_exceeded")
             try:
                 structured = getattr(self.generator, "generate_structured", None)
-                raw = structured(SYSTEM_PROMPT, state, ACTION_SCHEMA) if callable(structured) else self.generator.generate(SYSTEM_PROMPT, state)
+                raw = structured(self.system_prompt, state, self.action_schema) if callable(structured) else self.generator.generate(self.system_prompt, state)
                 action = _parse_action(raw)
             except (TypeError, ValueError):
                 return stop("invalid_action")
