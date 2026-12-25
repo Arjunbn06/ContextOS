@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 import json
+from urllib.error import URLError
 
 from contextos.llm import Generator
 
@@ -25,7 +26,10 @@ def propose_memories(text: str, generator: Generator) -> list[MemoryProposal]:
         'Return an empty list if nothing is suitable. All proposals require human review.'
     )
     try:
-        data = json.loads(generator.generate(prompt, json.dumps({"text": text}, ensure_ascii=False)))
+        raw = generator.generate(prompt, json.dumps({"text": text}, ensure_ascii=False))
+        if not isinstance(raw, str) or len(raw) > 65536:
+            return []
+        data = json.loads(raw)
         entries = data.get("memories") if isinstance(data, dict) else None
         if not isinstance(entries, list) or len(entries) > 10:
             return []
@@ -41,5 +45,5 @@ def propose_memories(text: str, generator: Generator) -> list[MemoryProposal]:
                 continue
             proposals.append(MemoryProposal(**entry))
         return proposals
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, URLError, OSError, RuntimeError, KeyError):
         return []

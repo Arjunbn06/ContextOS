@@ -25,11 +25,12 @@ def main() -> None:
     parser.add_argument("question", nargs="?", default="How often may employees work remotely?")
     parser.add_argument("--as-of", type=date.fromisoformat, default=date(2026, 12, 24))
     parser.add_argument("--model", default="qwen2.5-coder:3b")
+    parser.add_argument("--extractive", action="store_true", help="Return verified quotes instead of generated prose")
     parser.add_argument("--file", action="append", type=Path, help="Load a local .txt or .md file (repeatable)")
     args = parser.parse_args()
     documents = [load_text(path, document_id=f"file-{i}") for i, path in enumerate(args.file or [])] if args.file else demo_documents()
     rag = RAGPipeline(documents, OllamaGenerator(args.model), as_of=args.as_of)
-    print(json.dumps(asdict(rag.ask(args.question)), indent=2))
+    print(json.dumps(asdict(rag.ask(args.question, extractive=args.extractive)), indent=2))
 
 
 if __name__ == "__main__":

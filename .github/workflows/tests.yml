@@ -13,3 +13,4 @@ jobs:
       - run: python -m pip install -e '.[dev]'
       - run: python -m pytest -q
       - run: python scripts/run_memory_benchmark.py
+      - run: python scripts/run_audit_benchmark.py

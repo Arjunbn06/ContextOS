@@ -55,3 +55,16 @@ def test_sentence_transformer_dependency_is_optional(monkeypatch) -> None:
     with pytest.raises(ImportError, match="neural"):
         SentenceTransformerEmbedder(local_files_only=True)
 
+
+def test_zero_and_negative_document_vectors_are_not_returned():
+    class Embedder:
+        def fit(self, documents):
+            pass
+        def embed_documents(self, documents):
+            return np.array([[0., 0.], [1., 0.], [-1., 0.]])
+        def embed_query(self, query):
+            return np.array([1., 0.])
+    retriever = DenseTextRetriever(Embedder())
+    retriever.index([Document(str(i), str(i)) for i in range(3)])
+    assert [r.document_id for r in retriever.search("query")] == ["1"]
+

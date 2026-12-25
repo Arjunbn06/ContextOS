@@ -97,7 +97,8 @@ class Agent:
     """
 
     def __init__(self, generator: Generator, rag: RAGPipeline, *, max_steps: int = 6,
-                 max_state_bytes: int = 6000, memory: MemoryRetriever | None = None) -> None:
+                 max_state_bytes: int = 6000, memory: MemoryRetriever | None = None,
+                 required_tool: str | None = None) -> None:
         if not 1 <= max_steps <= 12 or not 1000 <= max_state_bytes <= 6000:
             raise ValueError("invalid agent limits")
         self.generator = generator
@@ -105,6 +106,10 @@ class Agent:
         self.max_steps = max_steps
         self.max_state_bytes = max_state_bytes
         self.memory = memory
+        allowed = {"calculate", "search_knowledge"} | ({"recall_memory"} if memory else set())
+        if required_tool is not None and required_tool not in allowed:
+            raise ValueError("required tool is not available")
+        self.required_tool = required_tool
         self.action_schema = deepcopy(ACTION_SCHEMA)
         self.system_prompt = SYSTEM_PROMPT
         if memory is not None:
@@ -115,6 +120,8 @@ class Agent:
                 'Never guess personal information. It is not possible to write or delete memories through tools. '
                 'Example: {"action":"tool","name":"recall_memory","argument":"preferred language"}.'
             )
+        if required_tool:
+            self.system_prompt += f"\nA successful {required_tool} observation is required for a final answer."
 
     def _execute(self, name: str, argument: str, number: int) -> Observation:
         try:
@@ -171,6 +178,9 @@ class Agent:
                     return stop("invalid_observation_reference")
                 if observations and (not successful or not ids):
                     return stop("missing_successful_tool_evidence")
+                if self.required_tool and not any(o.tool == self.required_tool and o.observation_id in ids
+                                                  for o in observations if o.status == "ok"):
+                    return stop("required_tool_evidence_missing")
                 return AgentResponse(action["answer"], "completed", tuple(observations), tuple(ids))
 
             name, argument = action["name"], action["argument"]

@@ -40,3 +40,9 @@ def test_evaluate_ranking_returns_all_metrics() -> None:
 def test_mean_metrics_averages_queries() -> None:
     averaged = mean_metrics([{"mrr": 1.0}, {"mrr": 0.5}])
     assert averaged["mrr"] == pytest.approx(0.75)
+def test_duplicate_results_do_not_inflate_metrics():
+    from contextos.evaluation.metrics import evaluate_ranking
+    metrics = evaluate_ranking(["a", "a", "a"], {"a": 1}, k=3)
+    assert metrics["recall@3"] == 1
+    assert metrics["average_precision"] == 1
+    assert metrics["ndcg@3"] == 1

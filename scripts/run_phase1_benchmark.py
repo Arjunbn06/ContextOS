@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import argparse
 import time
 from pathlib import Path
 
@@ -85,6 +86,9 @@ def render_report(results: list[dict], *, k: int) -> str:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--report", type=Path, help="Optional output path; default prints to stdout")
+    args = parser.parse_args()
     documents, queries = load_dataset()
     bm25 = BM25Retriever()
     bm25.index(documents)
@@ -99,8 +103,11 @@ def main() -> None:
         evaluate_system("TF-IDF→SVD dense", dense, queries, k=k),
         evaluate_system("RRF hybrid", hybrid, queries, k=k),
     ]
-    REPORT_PATH.write_text(render_report(results, k=k), encoding="utf-8")
-    print(REPORT_PATH)
+    report = render_report(results, k=k)
+    if args.report:
+        args.report.write_text(report, encoding="utf-8")
+    else:
+        print(report)
 
 
 if __name__ == "__main__":

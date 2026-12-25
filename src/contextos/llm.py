@@ -18,7 +18,7 @@ class OllamaGenerator:
     """Send a JSON-mode chat request to the local Ollama daemon."""
 
     def __init__(self, model: str = "qwen2.5-coder:3b", *, timeout: float = 120) -> None:
-        if not model or ":cloud" in model.lower() or "cloud" == model.lower():
+        if not model or ":cloud" in model.lower() or "-cloud" in model.lower() or "cloud" == model.lower():
             raise ValueError("use an installed local model, not a cloud model")
         self.model = model
         self.timeout = timeout

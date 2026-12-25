@@ -56,8 +56,10 @@ class HybridRetriever:
         query: str,
         *,
         top_k: int = 5,
-        candidate_k: int = 20,
+        candidate_k: int | None = None,
     ) -> list[SearchResult]:
+        if candidate_k is None:
+            candidate_k = max(20, top_k)
         if candidate_k < top_k:
             raise ValueError("candidate_k must be greater than or equal to top_k")
         sparse = self.sparse_retriever.search(query, top_k=candidate_k)

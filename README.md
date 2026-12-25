@@ -4,6 +4,12 @@ ContextOS is a local-first, research-oriented context and memory engine for AI a
 hybrid information retrieval, citation-aware RAG, bounded tool execution, and persistent, versioned
 memory with adaptive context selection. It is a working v0.5 prototype, not a production service.
 
+**Evidence from the December 25 audit:** a fresh installation runs the regression suite; on a
+30-document synthetic fixture, hybrid Recall@5 is 0.909 versus BM25's 0.864, with no gain over
+SVD alone. The local-model prompt-injection case fails. See the [engineering audit](docs/audit-2026-12-25.md)
+for measured timings, failure examples, and reproduction instructions. Do not expose the prototype
+to untrusted users or confidential documents.
+
 ## Architecture
 
 ```mermaid
@@ -76,9 +82,12 @@ experiments are optional extras because their model/library dependencies are not
 
 ## Quickstart
 
-Using Python 3.11+ and a locally installed Ollama model:
+Core retrieval, tests, and explicit memory operations require Python 3.11+; generation additionally
+requires a running Ollama daemon with an installed local model (`ollama pull qwen2.5-coder:3b`).
 
 ```bash
+python -m venv .venv
+source .venv/bin/activate
 python -m pip install -e '.[dev]'
 python -m pytest -q
 ```
@@ -103,6 +112,8 @@ and `forget KEY` to explicitly delete all versions of that key. Proposals are ne
 PYTHONPATH=src python -m pytest -q
 PYTHONPATH=src python scripts/run_phase1_benchmark.py
 PYTHONPATH=src python scripts/run_memory_benchmark.py
+PYTHONPATH=src python scripts/run_audit_benchmark.py
+PYTHONPATH=src python scripts/run_rag_audit.py  # requires local Ollama; reports failures honestly
 ```
 
 Run Phase 2 with an installed local Ollama model:
@@ -110,6 +121,7 @@ Run Phase 2 with an installed local Ollama model:
 ```bash
 PYTHONPATH=src python scripts/rag_demo.py "How often may employees work remotely?"
 PYTHONPATH=src python scripts/rag_demo.py "What does this document say?" --file README.md
+PYTHONPATH=src python scripts/rag_demo.py "How often may employees work remotely?" --extractive
 ```
 
 See [Phase 2 design and limitations](docs/phase-2-rag.md).
@@ -136,6 +148,13 @@ cross-encoder benchmarks, larger held-out memory benchmarks, semantic contradict
 knowledge graphs, exact token budgeting, claim-level faithfulness, an authenticated service API,
 concurrency/performance studies, and further adversarial testing. See
 [memory design and benchmark limitations](docs/phase-4-5-memory.md).
+
+The optional extractive mode returns verified quotes rather than generated prose; it does not
+prove relevance or prevent prompt injection. For a knowledge-only agent, trusted application code
+can set `Agent(..., required_tool="search_knowledge")` to require a successful referenced tool call.
+This does not prove the final answer follows the observation. See [security boundaries](SECURITY.md).
+
+This repository is publicly viewable; a redistribution license has not yet been selected.
 
 ## Repository layout
 

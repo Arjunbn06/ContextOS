@@ -14,7 +14,7 @@ def _validate_k(k: int) -> None:
 def precision_at_k(ranked_ids: Sequence[str], relevant_ids: Set[str], k: int) -> float:
     _validate_k(k)
     retrieved = ranked_ids[:k]
-    relevant_retrieved = sum(document_id in relevant_ids for document_id in retrieved)
+    relevant_retrieved = len(set(retrieved) & relevant_ids)
     return relevant_retrieved / k
 
 
@@ -23,7 +23,7 @@ def recall_at_k(ranked_ids: Sequence[str], relevant_ids: Set[str], k: int) -> fl
     if not relevant_ids:
         return 0.0
     retrieved = ranked_ids[:k]
-    relevant_retrieved = sum(document_id in relevant_ids for document_id in retrieved)
+    relevant_retrieved = len(set(retrieved) & relevant_ids)
     return relevant_retrieved / len(relevant_ids)
 
 
@@ -39,10 +39,12 @@ def average_precision(ranked_ids: Sequence[str], relevant_ids: Set[str]) -> floa
         return 0.0
     hits = 0
     accumulated_precision = 0.0
+    seen = set()
     for rank, document_id in enumerate(ranked_ids, start=1):
-        if document_id in relevant_ids:
+        if document_id in relevant_ids and document_id not in seen:
             hits += 1
             accumulated_precision += hits / rank
+        seen.add(document_id)
     return accumulated_precision / len(relevant_ids)
 
 
@@ -59,7 +61,11 @@ def ndcg_at_k(
             for rank, relevance in enumerate(relevances, start=1)
         )
 
-    actual = [relevance_by_id.get(document_id, 0.0) for document_id in ranked_ids[:k]]
+    seen = set()
+    actual = []
+    for document_id in ranked_ids[:k]:
+        actual.append(0.0 if document_id in seen else relevance_by_id.get(document_id, 0.0))
+        seen.add(document_id)
     ideal = sorted(relevance_by_id.values(), reverse=True)[:k]
     ideal_dcg = dcg(ideal)
     return 0.0 if ideal_dcg == 0 else dcg(actual) / ideal_dcg

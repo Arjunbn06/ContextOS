@@ -105,3 +105,22 @@ def test_malicious_document_cannot_cite_unretrieved_secret(documents):
     result = RAGPipeline([*documents, malicious], generator).ask("Remote work")
     assert result.abstained
     assert "SECRET_SALARY" not in str(generator.calls)
+
+
+def test_large_top_k(documents):
+    assert not RAGPipeline(documents, FakeGenerator()).ask("Remote work", top_k=25).abstained
+
+
+def test_generator_unavailable_abstains(documents):
+    class Offline:
+        def generate(self, system, user):
+            raise TimeoutError("offline")
+    assert RAGPipeline(documents, Offline()).ask("Remote work").reason == "generation_unavailable"
+
+
+def test_extractive_mode_does_not_repeat_fabricated_prose(documents):
+    payload = json.dumps({"answer": "Remote work is unlimited.", "abstained": False,
+                          "citations": [{"id": "E1", "quote": "twice weekly"}]})
+    pipeline = RAGPipeline(documents, FakeGenerator(payload), as_of=date(2026, 12, 24))
+    assert pipeline.ask("Remote work", top_k=1).answer == "Remote work is unlimited."
+    assert pipeline.ask("Remote work", top_k=1, extractive=True).answer == "twice weekly"

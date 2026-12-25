@@ -45,6 +45,18 @@ def test_direct_answer_avoids_retrieval():
     assert result.status == "completed" and not rag.calls and not result.observations
 
 
+def test_required_knowledge_tool_rejects_direct_guess():
+    result = Agent(ScriptedController(final("made up")), FakeRAG(),
+                   required_tool="search_knowledge").run("What is the leave policy?")
+    assert result.reason == "required_tool_evidence_missing"
+
+
+def test_required_knowledge_tool_allows_cited_success():
+    controller = ScriptedController(tool("search_knowledge", "leave"), final("20 days", [1]))
+    result = Agent(controller, FakeRAG(), required_tool="search_knowledge").run("Leave?")
+    assert result.status == "completed"
+
+
 def test_calculation_uses_tool_result():
     controller = ScriptedController(tool("calculate", "5+7"), final("12", [1]))
     result = Agent(controller, FakeRAG()).run("5+7?")
